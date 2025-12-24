@@ -28,7 +28,7 @@ class ErrorBoundary extends Component {
             >
               Reload Page
             </button>
-            {process.env.NODE_ENV === 'development' && (
+            {import.meta.env.DEV && (
               <pre className="bg-gray-100 p-4 rounded overflow-auto text-sm mt-4">
                 {this.state.errorInfo?.componentStack}
               </pre>

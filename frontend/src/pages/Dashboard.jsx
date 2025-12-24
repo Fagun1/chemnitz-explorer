@@ -1,14 +1,12 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import useFavorites from '../hooks/useFavorites';
 import { Link } from 'react-router-dom';
-import { FaHeart, FaRegHeart, FaMapMarkerAlt } from 'react-icons/fa';
-import { FaHeart as FaHeartSolid } from 'react-icons/fa';
+import { FaHeart, FaMapMarkerAlt } from 'react-icons/fa';
 
 const Dashboard = () => {
   const { user } = useAuth();
   const { favorites, loading, error, fetchFavorites, removeFavorite } = useFavorites();
-  const [activeTab, setActiveTab] = useState('favorites');
 
   useEffect(() => {
     if (user) {

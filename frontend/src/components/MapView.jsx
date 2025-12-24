@@ -4,9 +4,7 @@ import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import api from '../api/api';
 import { Link } from 'react-router-dom';
-import { FaHeart, FaRegHeart, FaLocationArrow, FaChevronDown } from 'react-icons/fa';
-import useFavorites from '../hooks/useFavorites';
-import { useAuth } from '../contexts/AuthContext';
+import { FaLocationArrow, FaChevronDown } from 'react-icons/fa';
 
 // Fix for default marker icons
 if (typeof window !== 'undefined') {
@@ -101,10 +99,7 @@ const MapView = () => {
   const [error, setError] = useState(null);
   const [selectedCategory, setSelectedCategory] = useState(null);
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
-  const { user } = useAuth();
-  const { addFavorite, removeFavorite, isFavorited } = useFavorites();
   const [userLocation, setUserLocation] = useState(null);
-  const [showNearby, setShowNearby] = useState(false);
 
   useEffect(() => {
     const fetchSites = async () => {
@@ -174,9 +169,8 @@ const MapView = () => {
           lat: position.coords.latitude,
           lng: position.coords.longitude,
         });
-        setShowNearby(true);
       },
-      (error) => {
+      () => {
         alert('Unable to retrieve your location.');
       }
     );
