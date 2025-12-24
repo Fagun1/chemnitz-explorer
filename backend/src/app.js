@@ -32,6 +32,16 @@ app.use(express.urlencoded({ extended: false }));
 // Enable CORS - configure properly for production
 app.use(cors()); // For development, allows all origins.
 
+// Health check (used by frontend api.isBackendAvailable)
+app.get('/api/health', (req, res) => {
+  res.status(200).json({
+    success: true,
+    status: 'ok',
+    uptime: process.uptime(),
+    timestamp: new Date().toISOString(),
+  });
+});
+
 // Mount routers
 app.use('/api/auth', authRoutes);
 app.use('/api/sites', culturalSiteRoutes);

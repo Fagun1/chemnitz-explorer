@@ -1,5 +1,4 @@
-import React, { useState, useEffect } from 'react';
-import MapDisplay from './Map';
+import React, { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { FaHeart, FaRegHeart, FaMapMarkerAlt, FaArrowLeft, FaExternalLinkAlt, FaMap } from 'react-icons/fa';
 import useFavorites from '../hooks/useFavorites';
@@ -8,7 +7,6 @@ import { useAuth } from '../contexts/AuthContext';
 const SiteDetails = ({ site }) => {
   const { user } = useAuth();
   const { addFavorite, removeFavorite, isFavorited, fetchFavorites } = useFavorites();
-  const [favoriteLoading, setFavoriteLoading] = useState(false);
 
   useEffect(() => {
     console.log("SiteDetails: site prop is", site, "site._id is", site?._id);
@@ -32,23 +30,15 @@ const SiteDetails = ({ site }) => {
     );
   }
 
-  const position = site.latitude && site.longitude ? [site.latitude, site.longitude] : null;
-
   const handleFavoriteClick = async () => {
     if (!user) {
       window.location.href = '/login';
       return;
     }
-
-    setFavoriteLoading(true);
-    try {
-      if (isFavorited(site._id)) {
-        await removeFavorite(site._id);
-      } else {
-        await addFavorite(site._id);
-      }
-    } finally {
-      setFavoriteLoading(false);
+    if (isFavorited(site._id)) {
+      await removeFavorite(site._id);
+    } else {
+      await addFavorite(site._id);
     }
   };
 

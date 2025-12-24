@@ -25,37 +25,50 @@ export const FavoritesProvider = ({ children }) => {
   const [error, setError] = useState(null);
   const { isAuthenticated } = useAuth();
 
-  useEffect(() => {
-    const fetchFavorites = async () => {
-      if (!isAuthenticated) {
-        setFavorites([]);
-        return;
-      }
+  async function fetchFavorites() {
+    if (!isAuthenticated) {
+      setFavorites([]);
+      return;
+    }
 
-      try {
-        setLoading(true);
-        const response = await api.get('/favorites');
-        setFavorites(response.data);
-        setError(null);
-      } catch (err) {
-        setError(err.response?.data?.message || 'Failed to fetch favorites');
-        console.error('Error fetching favorites:', err);
-      } finally {
-        setLoading(false);
-      }
+    try {
+      setLoading(true);
+      const response = await api.get('/favorites');
+      // Backend returns: { success, count, data: CulturalSite[] }
+      setFavorites(response.data?.data || []);
+      setError(null);
+    } catch (err) {
+      setError(err.response?.data?.error || err.response?.data?.message || 'Failed to fetch favorites');
+      console.error('Error fetching favorites:', err);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  useEffect(() => {
+    if (!isAuthenticated) {
+      setFavorites([]);
+      setError(null);
+      setLoading(false);
+      return;
+    }
+
+    // Fetch favorites whenever auth state changes to "authenticated"
+    const fetchOnAuth = async () => {
+      await fetchFavorites();
     };
 
-    fetchFavorites();
+    fetchOnAuth();
   }, [isAuthenticated]);
 
   const addFavorite = async (siteId) => {
     try {
       setLoading(true);
-      const response = await api.post(`/favorites/${siteId}`);
-      setFavorites(prev => [...prev, response.data]);
+      await api.post(`/favorites/${siteId}`);
+      await fetchFavorites();
       setError(null);
     } catch (err) {
-      setError(err.response?.data?.message || 'Failed to add favorite');
+      setError(err.response?.data?.error || err.response?.data?.message || 'Failed to add favorite');
       console.error('Error adding favorite:', err);
     } finally {
       setLoading(false);
@@ -66,10 +79,10 @@ export const FavoritesProvider = ({ children }) => {
     try {
       setLoading(true);
       await api.delete(`/favorites/${siteId}`);
-      setFavorites(prev => prev.filter(fav => fav.siteId !== siteId));
+      await fetchFavorites();
       setError(null);
     } catch (err) {
-      setError(err.response?.data?.message || 'Failed to remove favorite');
+      setError(err.response?.data?.error || err.response?.data?.message || 'Failed to remove favorite');
       console.error('Error removing favorite:', err);
     } finally {
       setLoading(false);
@@ -77,7 +90,7 @@ export const FavoritesProvider = ({ children }) => {
   };
 
   const isFavorite = (siteId) => {
-    return favorites.some(fav => fav.siteId === siteId);
+    return favorites.some((site) => site?._id === siteId);
   };
 
   const value = {
